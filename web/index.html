@@ -2,16 +2,19 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Perceptron — interaktywna wizualizacja AI</title>
 <style>
     :root {
         --bg: #0f172a;
         --panel: #1e293b;
         --text: #e2e8f0;
+        --muted: #94a3b8;
         --accent: #38bdf8;
         --red: #f87171;
         --blue: #60a5fa;
         --green: #4ade80;
+        --yellow: #fbbf24;
         --border: #334155;
     }
 
@@ -22,33 +25,29 @@
         color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         line-height: 1.6;
-        padding: 24px;
+        padding: 16px;
         min-height: 100vh;
     }
 
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-    }
+    .container { max-width: 1200px; margin: 0 auto; }
 
     h1 {
-        font-size: 28px;
+        font-size: clamp(20px, 4vw, 28px);
         margin-bottom: 8px;
         color: var(--accent);
     }
 
     .subtitle {
-        color: #94a3b8;
-        margin-bottom: 24px;
-        font-size: 15px;
+        color: var(--muted);
+        margin-bottom: 20px;
+        font-size: 14px;
     }
 
     .grid {
         display: grid;
-        grid-template-columns: 1fr 360px;
-        gap: 20px;
+        grid-template-columns: 1fr 340px;
+        gap: 16px;
     }
-
     @media (max-width: 900px) {
         .grid { grid-template-columns: 1fr; }
     }
@@ -57,27 +56,24 @@
         background: var(--panel);
         border: 1px solid var(--border);
         border-radius: 10px;
-        padding: 20px;
+        padding: 16px;
     }
 
     canvas {
         background: #0b1220;
         border-radius: 8px;
-        cursor: crosshair;
         display: block;
         width: 100%;
         height: auto;
+        touch-action: none; /* Blokuj scroll przy dotyku */
+        cursor: crosshair;
     }
 
-    .controls {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
+    .controls { display: flex; flex-direction: column; gap: 10px; }
 
     .row {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         align-items: center;
         flex-wrap: wrap;
     }
@@ -86,115 +82,156 @@
         background: var(--accent);
         color: #0f172a;
         border: none;
-        padding: 10px 16px;
+        padding: 9px 14px;
         border-radius: 6px;
         font-weight: 600;
         cursor: pointer;
-        font-size: 14px;
-        transition: background 0.15s;
+        font-size: 13px;
+        transition: background 0.15s, transform 0.05s;
+        flex: 1;
+        min-width: 0;
     }
-
-    button:hover { background: #7dd3fc; }
+    button:hover:not(:disabled) { background: #7dd3fc; }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.secondary {
         background: var(--border);
         color: var(--text);
     }
-    button.secondary:hover { background: #475569; }
+    button.secondary:hover:not(:disabled) { background: #475569; }
+    button.active-mode {
+        outline: 2px solid var(--yellow);
+        outline-offset: 1px;
+    }
+
+    .mode-buttons button.red {
+        background: var(--red);
+        color: white;
+    }
+    .mode-buttons button.red:hover:not(:disabled) { background: #fca5a5; }
+    .mode-buttons button.blue {
+        background: var(--blue);
+        color: white;
+    }
+    .mode-buttons button.blue:hover:not(:disabled) { background: #93c5fd; }
 
     .legend {
         display: flex;
-        gap: 16px;
-        font-size: 14px;
-        margin-top: 8px;
+        gap: 14px;
+        font-size: 13px;
+        margin-top: 10px;
+        flex-wrap: wrap;
     }
-
     .legend span {
         display: flex;
         align-items: center;
         gap: 6px;
     }
-
     .dot {
-        width: 12px;
-        height: 12px;
+        width: 12px; height: 12px;
         border-radius: 50%;
         display: inline-block;
     }
-
     .dot.red { background: var(--red); }
     .dot.blue { background: var(--blue); }
-
-    .stats {
-        font-family: 'SF Mono', Monaco, monospace;
-        font-size: 13px;
-        background: #0b1220;
-        padding: 12px;
-        border-radius: 6px;
-        border: 1px solid var(--border);
+    .line-yellow {
+        width: 18px; height: 3px;
+        background: var(--yellow);
+        display: inline-block;
     }
 
-    .stats .label { color: #64748b; }
+    .stats {
+        font-family: 'SF Mono', Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        background: #0b1220;
+        padding: 10px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        line-height: 1.7;
+    }
+    .stats .label { color: var(--muted); }
     .stats .value { color: var(--green); }
+    .stats .value.warn { color: var(--yellow); }
 
     .instructions {
-        font-size: 14px;
+        font-size: 13px;
         color: #cbd5e1;
         background: rgba(56, 189, 248, 0.05);
         border-left: 3px solid var(--accent);
-        padding: 12px 16px;
+        padding: 10px 14px;
         border-radius: 4px;
+        margin-top: 12px;
     }
-
     .instructions kbd {
         background: var(--border);
         padding: 2px 6px;
         border-radius: 3px;
-        font-size: 12px;
+        font-size: 11px;
+        font-family: monospace;
     }
 
     label {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        font-size: 13px;
-        color: #94a3b8;
+        font-size: 12px;
+        color: var(--muted);
     }
-
-    input[type="range"] {
-        accent-color: var(--accent);
-    }
-
+    input[type="range"] { accent-color: var(--accent); }
     select {
         background: var(--panel);
         color: var(--text);
         border: 1px solid var(--border);
         padding: 6px 10px;
         border-radius: 4px;
+        font-size: 13px;
     }
 
     h3 {
-        margin-bottom: 12px;
+        margin-bottom: 8px;
         color: var(--accent);
-        font-size: 16px;
+        font-size: 15px;
+    }
+
+    .toast {
+        position: fixed;
+        bottom: 16px; left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s;
+        z-index: 100;
+    }
+    .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
     }
 
     .footer {
-        margin-top: 24px;
-        padding-top: 16px;
+        margin-top: 20px;
+        padding-top: 14px;
         border-top: 1px solid var(--border);
-        color: #64748b;
-        font-size: 13px;
+        color: var(--muted);
+        font-size: 12px;
         text-align: center;
     }
+    .footer a { color: var(--accent); }
 </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>🧠 Perceptron — interaktywna wizualizacja AI</h1>
+    <h1>🧠 Perceptron — interaktywna wizualizacja</h1>
     <p class="subtitle">
-        Zobacz na żywo, jak najprostsza sieć neuronowa uczy się klasyfikować punkty.
-        To dokładnie ta sama matematyka, która stoi za ChatGPT — tylko milion razy mniejsza.
+        Najprostsza sieć neuronowa uczy się klasyfikować punkty na żywo.
+        Ta sama matematyka stoi za ChatGPT — tylko z setkami miliardów razy
+        większą liczbą parametrów.
     </p>
 
     <div class="grid">
@@ -205,29 +242,35 @@
             <div class="legend">
                 <span><span class="dot red"></span> Klasa 0</span>
                 <span><span class="dot blue"></span> Klasa 1</span>
-                <span style="margin-left:auto; color:#64748b;">
-                    Niebieski cień = obszar gdzie model klasyfikuje jako "1"
-                </span>
+                <span><span class="line-yellow"></span> Granica decyzyjna</span>
             </div>
 
-            <div class="instructions" style="margin-top: 16px;">
+            <div class="instructions">
                 <strong>Jak używać:</strong><br>
-                • <kbd>Lewy klik</kbd> — dodaj czerwony punkt (klasa 0)<br>
-                • <kbd>Prawy klik</kbd> — dodaj niebieski punkt (klasa 1)<br>
-                • Naciśnij <strong>Trenuj</strong> i obserwuj jak granica się przesuwa
+                💻 <kbd>Lewy klik</kbd> = czerwony · <kbd>Prawy klik</kbd> = niebieski<br>
+                📱 Najpierw wybierz tryb przyciskiem (czerwony/niebieski), potem dotykaj
             </div>
         </div>
 
         <!-- PRAWO: Kontrolki -->
         <div class="panel controls">
-            <h3>⚙️ Sterowanie</h3>
+            <h3>🎯 Tryb dodawania (dla dotyku)</h3>
+            <div class="row mode-buttons">
+                <button id="modeRed" class="red active-mode">● Klasa 0</button>
+                <button id="modeBlue" class="blue">● Klasa 1</button>
+            </div>
 
+            <h3 style="margin-top: 6px;">⚙️ Trening</h3>
             <div class="row">
-                <button id="btnTrain">▶ Trenuj (1 epoka)</button>
-                <button id="btnTrainFast" class="secondary">▶▶ Trenuj (50 epok)</button>
+                <button id="btnTrain">▶ 1 epoka</button>
+                <button id="btnTrainFast" class="secondary">▶▶ 50 epok</button>
+            </div>
+            <div class="row">
+                <button id="btnTrainConverge" class="secondary">⚡ Do zbieżności</button>
             </div>
 
             <div class="row">
+                <button id="btnUndo" class="secondary">↶ Cofnij punkt</button>
                 <button id="btnReset" class="secondary">🔄 Reset wag</button>
                 <button id="btnClear" class="secondary">🗑 Wyczyść</button>
             </div>
@@ -240,39 +283,43 @@
             <label>
                 Wzór danych:
                 <select id="dataset">
-                    <option value="linear">Liniowo separowalne</option>
-                    <option value="circle">Koło (problem nieliniowy!)</option>
+                    <option value="linear">Liniowo separowalne ✓</option>
+                    <option value="circle">Koło (problem nieliniowy)</option>
                     <option value="xor">XOR (perceptron NIE rozwiąże)</option>
                 </select>
             </label>
-
             <button id="btnLoad" class="secondary">📥 Załaduj wzór</button>
 
-            <h3 style="margin-top: 8px;">📊 Stan modelu</h3>
-            <div class="stats" id="stats">
-                <div><span class="label">epoka:</span> <span class="value" id="sEpoch">0</span></div>
-                <div><span class="label">w₁:</span> <span class="value" id="sW1">0.000</span></div>
-                <div><span class="label">w₂:</span> <span class="value" id="sW2">0.000</span></div>
-                <div><span class="label">bias:</span> <span class="value" id="sB">0.000</span></div>
-                <div><span class="label">błędy:</span> <span class="value" id="sErr">-</span></div>
-                <div><span class="label">dokładność:</span> <span class="value" id="sAcc">-</span></div>
+            <h3 style="margin-top: 6px;">📊 Stan modelu</h3>
+            <div class="stats">
+                <div><span class="label">epoka:</span>     <span class="value" id="sEpoch">0</span></div>
+                <div><span class="label">w₁:</span>        <span class="value" id="sW1">0.000</span></div>
+                <div><span class="label">w₂:</span>        <span class="value" id="sW2">0.000</span></div>
+                <div><span class="label">bias:</span>      <span class="value" id="sB">0.000</span></div>
+                <div><span class="label">błędy:</span>     <span class="value" id="sErr">—</span></div>
+                <div><span class="label">dokładność:</span><span class="value" id="sAcc">—</span></div>
+                <div><span class="label">punktów:</span>   <span class="value" id="sN">0</span></div>
             </div>
 
-            <h3 style="margin-top: 8px;">🧮 Formuła</h3>
+            <h3 style="margin-top: 6px;">🧮 Formuła</h3>
             <div class="stats" style="line-height:1.8;">
-                y = step(w₁·x + w₂·y + bias)<br>
-                <span style="color:#94a3b8;">y ≥ 0 → klasa 1, inaczej 0</span>
+                pred = step(w₁·x + w₂·y + bias)<br>
+                <span style="color: var(--muted);">≥ 0 → klasa 1, &lt; 0 → klasa 0</span>
             </div>
         </div>
     </div>
 
     <div class="footer">
         Wszystko liczone w przeglądarce w czasie rzeczywistym • Bez bibliotek ML •
-        <a href="../README.md" style="color: var(--accent);">Wróć do README</a>
+        <a href="../README.md">Wróć do README</a>
     </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
+'use strict';
+
 // ═══════════════════════════════════════════════════════════════
 //  Perceptron w czystym JavaScript
 // ═══════════════════════════════════════════════════════════════
@@ -282,7 +329,7 @@ const ctx = canvas.getContext('2d');
 const W = canvas.width;
 const H = canvas.height;
 
-// Konwersja: świat (-5..5) ↔ piksele canvasu
+// Świat: x w [-5, 5], y w [-5, 5]
 function worldToPixel(x, y) {
     return {
         px: (x + 5) / 10 * W,
@@ -296,20 +343,27 @@ function pixelToWorld(px, py) {
     };
 }
 
-// Stan: punkty + wagi perceptronu
+// Stan
 let points = [];   // {x, y, label}
-let w1 = Math.random() - 0.5;
-let w2 = Math.random() - 0.5;
-let bias = Math.random() - 0.5;
-let epoch = 0;
+let w1, w2, bias, epoch;
 let lr = 0.05;
+let touchMode = 0; // dla dotyku: 0 lub 1
+
+function resetWeights() {
+    // Mniejsza skala niż (-0.5, 0.5) — żeby początkowa linia
+    // częściej była widoczna w canvasie zamiast lecieć w kosmos.
+    w1 = (Math.random() - 0.5) * 0.5;
+    w2 = (Math.random() - 0.5) * 0.5;
+    bias = (Math.random() - 0.5) * 0.5;
+    epoch = 0;
+}
+resetWeights();
 
 // Predykcja
 function predict(x, y) {
     return (w1 * x + w2 * y + bias) >= 0 ? 1 : 0;
 }
 
-// Trening jednej epoki
 function trainOneEpoch() {
     let errors = 0;
     for (const p of points) {
@@ -326,14 +380,17 @@ function trainOneEpoch() {
     return errors;
 }
 
-// Statystyki
+function countErrors() {
+    let e = 0;
+    for (const p of points) {
+        if (predict(p.x, p.y) !== p.label) e++;
+    }
+    return e;
+}
+
 function accuracy() {
     if (points.length === 0) return null;
-    let correct = 0;
-    for (const p of points) {
-        if (predict(p.x, p.y) === p.label) correct++;
-    }
-    return correct / points.length;
+    return 1 - countErrors() / points.length;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -344,64 +401,53 @@ function draw() {
     ctx.fillStyle = '#0b1220';
     ctx.fillRect(0, 0, W, H);
 
-    // Obszar decyzji (kolorowanie tła)
-    const cellSize = 8;
+    // Obszar decyzyjny — kolorowy tło
+    const cellSize = 6;
     for (let py = 0; py < H; py += cellSize) {
         for (let px = 0; px < W; px += cellSize) {
-            const { x, y } = pixelToWorld(px, py);
+            const { x, y } = pixelToWorld(px + cellSize / 2, py + cellSize / 2);
             const pred = predict(x, y);
             ctx.fillStyle = pred === 1
-                ? 'rgba(96, 165, 250, 0.12)'
-                : 'rgba(248, 113, 113, 0.06)';
+                ? 'rgba(96, 165, 250, 0.14)'
+                : 'rgba(248, 113, 113, 0.08)';
             ctx.fillRect(px, py, cellSize, cellSize);
         }
     }
 
-    // Linia decyzyjna: w1*x + w2*y + bias = 0
-    if (Math.abs(w2) > 1e-6) {
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        const x1 = -5, x2 = 5;
-        const y1 = -(w1 * x1 + bias) / w2;
-        const y2 = -(w1 * x2 + bias) / w2;
-        const p1 = worldToPixel(x1, y1);
-        const p2 = worldToPixel(x2, y2);
-        ctx.moveTo(p1.px, p1.py);
-        ctx.lineTo(p2.px, p2.py);
-        ctx.stroke();
-    } else if (Math.abs(w1) > 1e-6) {
-        // Pionowa linia
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        const xLine = -bias / w1;
-        const p1 = worldToPixel(xLine, -5);
-        const p2 = worldToPixel(xLine, 5);
-        ctx.moveTo(p1.px, p1.py);
-        ctx.lineTo(p2.px, p2.py);
-        ctx.stroke();
+    // Siatka
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = -5; i <= 5; i++) {
+        const v = worldToPixel(i, 0);
+        const h = worldToPixel(0, i);
+        ctx.moveTo(v.px, 0); ctx.lineTo(v.px, H);
+        ctx.moveTo(0, h.py); ctx.lineTo(W, h.py);
     }
+    ctx.stroke();
 
     // Osie
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     const o = worldToPixel(0, 0);
     ctx.moveTo(0, o.py); ctx.lineTo(W, o.py);
     ctx.moveTo(o.px, 0); ctx.lineTo(o.px, H);
     ctx.stroke();
 
-    // Siatka
-    ctx.strokeStyle = '#1e293b';
+    // Etykiety osi
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px monospace';
     for (let i = -5; i <= 5; i++) {
+        if (i === 0) continue;
         const v = worldToPixel(i, 0);
         const h = worldToPixel(0, i);
-        ctx.beginPath();
-        ctx.moveTo(v.px, 0); ctx.lineTo(v.px, H);
-        ctx.moveTo(0, h.py); ctx.lineTo(W, h.py);
-        ctx.stroke();
+        ctx.fillText(i.toString(), v.px + 2, o.py - 2);
+        ctx.fillText(i.toString(), o.px + 4, h.py + 4);
     }
+
+    // Linia decyzyjna: w1*x + w2*y + bias = 0
+    drawDecisionLine();
 
     // Punkty
     for (const p of points) {
@@ -413,75 +459,210 @@ function draw() {
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 2;
         ctx.stroke();
+
+        // Wyróżnij źle sklasyfikowane
+        if (predict(p.x, p.y) !== p.label) {
+            ctx.beginPath();
+            ctx.arc(px, py, 11, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
     }
 
-    // Aktualizuj statystyki
+    updateStats();
+}
+
+function drawDecisionLine() {
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+
+    // Wzór: w1*x + w2*y + bias = 0
+    if (Math.abs(w2) > 1e-6) {
+        // Linia poprzez y = -(w1*x + bias) / w2
+        const x1 = -5, x2 = 5;
+        const y1 = -(w1 * x1 + bias) / w2;
+        const y2 = -(w1 * x2 + bias) / w2;
+        const p1 = worldToPixel(x1, y1);
+        const p2 = worldToPixel(x2, y2);
+        ctx.moveTo(p1.px, p1.py);
+        ctx.lineTo(p2.px, p2.py);
+    } else if (Math.abs(w1) > 1e-6) {
+        // Pionowa linia: x = -bias / w1
+        const xLine = -bias / w1;
+        const p1 = worldToPixel(xLine, -5);
+        const p2 = worldToPixel(xLine, 5);
+        ctx.moveTo(p1.px, p1.py);
+        ctx.lineTo(p2.px, p2.py);
+    }
+    ctx.stroke();
+}
+
+function updateStats() {
     document.getElementById('sEpoch').textContent = epoch;
     document.getElementById('sW1').textContent = w1.toFixed(3);
     document.getElementById('sW2').textContent = w2.toFixed(3);
     document.getElementById('sB').textContent = bias.toFixed(3);
+    document.getElementById('sN').textContent = points.length;
+
+    const errors = points.length === 0 ? null : countErrors();
+    const errEl = document.getElementById('sErr');
+    if (errors === null) {
+        errEl.textContent = '—';
+        errEl.classList.remove('warn');
+    } else {
+        errEl.textContent = errors;
+        errEl.classList.toggle('warn', errors > 0);
+    }
+
     const acc = accuracy();
-    document.getElementById('sAcc').textContent = acc === null
-        ? '-'
-        : (acc * 100).toFixed(1) + '%';
+    const accEl = document.getElementById('sAcc');
+    accEl.textContent = acc === null ? '—' : (acc * 100).toFixed(1) + '%';
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  Event handlers
+//  Toast (mała wiadomość pop-up)
 // ═══════════════════════════════════════════════════════════════
+const toast = document.getElementById('toast');
+let toastTimeout;
+function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  Dodawanie punktów (mysz + dotyk)
+// ═══════════════════════════════════════════════════════════════
+
+// Wyłącz menu kontekstowe na canvasie (żeby prawy klik działał)
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-canvas.addEventListener('mousedown', e => {
+function addPointFromEvent(clientX, clientY, label) {
     const rect = canvas.getBoundingClientRect();
-    const px = (e.clientX - rect.left) * (W / rect.width);
-    const py = (e.clientY - rect.top) * (H / rect.height);
+    const px = (clientX - rect.left) * (W / rect.width);
+    const py = (clientY - rect.top) * (H / rect.height);
+    // Pomiń jeśli punkt jest poza canvasem
+    if (px < 0 || px > W || py < 0 || py > H) return;
     const { x, y } = pixelToWorld(px, py);
-    const label = e.button === 0 ? 0 : 1;  // lewy=0, prawy=1
     points.push({ x, y, label });
     draw();
+}
+
+// MYSZ — lewy / prawy / środkowy
+canvas.addEventListener('mousedown', e => {
+    let label;
+    if (e.button === 0) label = 0;        // lewy → klasa 0
+    else if (e.button === 2) label = 1;   // prawy → klasa 1
+    else return;                          // środkowy/inne — ignoruj
+    addPointFromEvent(e.clientX, e.clientY, label);
 });
 
-document.getElementById('btnTrain').onclick = () => {
-    if (points.length === 0) {
-        alert('Najpierw dodaj punkty (lewy/prawy klik).');
-        return;
+// DOTYK — używa wybranego trybu
+canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+        addPointFromEvent(t.clientX, t.clientY, touchMode);
     }
-    const errors = trainOneEpoch();
-    document.getElementById('sErr').textContent = errors;
+}, { passive: false });
+
+// Przyciski trybu
+const modeRedBtn = document.getElementById('modeRed');
+const modeBlueBtn = document.getElementById('modeBlue');
+modeRedBtn.onclick = () => {
+    touchMode = 0;
+    modeRedBtn.classList.add('active-mode');
+    modeBlueBtn.classList.remove('active-mode');
+};
+modeBlueBtn.onclick = () => {
+    touchMode = 1;
+    modeBlueBtn.classList.add('active-mode');
+    modeRedBtn.classList.remove('active-mode');
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  Przyciski sterowania
+// ═══════════════════════════════════════════════════════════════
+function ensureHasPoints() {
+    if (points.length === 0) {
+        showToast('Najpierw dodaj punkty (klik na wykresie lub załaduj wzór)');
+        return false;
+    }
+    if (!points.some(p => p.label === 0) || !points.some(p => p.label === 1)) {
+        showToast('Potrzebujesz punktów obu klas (czerwone I niebieskie)');
+        return false;
+    }
+    return true;
+}
+
+document.getElementById('btnTrain').onclick = () => {
+    if (!ensureHasPoints()) return;
+    trainOneEpoch();
     draw();
 };
 
+let trainingInterval = null;
 document.getElementById('btnTrainFast').onclick = () => {
-    if (points.length === 0) {
-        alert('Najpierw dodaj punkty (lewy/prawy klik).');
-        return;
-    }
+    if (!ensureHasPoints()) return;
+    if (trainingInterval) { clearInterval(trainingInterval); trainingInterval = null; }
     let i = 0;
-    const interval = setInterval(() => {
+    trainingInterval = setInterval(() => {
         const errors = trainOneEpoch();
-        document.getElementById('sErr').textContent = errors;
         draw();
         i++;
         if (i >= 50 || errors === 0) {
-            clearInterval(interval);
+            clearInterval(trainingInterval);
+            trainingInterval = null;
+            if (errors === 0) showToast('✓ Zbieżność osiągnięta!');
         }
-    }, 30);
+    }, 40);
+};
+
+document.getElementById('btnTrainConverge').onclick = () => {
+    if (!ensureHasPoints()) return;
+    if (trainingInterval) { clearInterval(trainingInterval); trainingInterval = null; }
+    let i = 0;
+    const MAX = 1000;
+    trainingInterval = setInterval(() => {
+        const errors = trainOneEpoch();
+        draw();
+        i++;
+        if (errors === 0) {
+            clearInterval(trainingInterval);
+            trainingInterval = null;
+            showToast(`✓ Zbieżność po ${epoch} epokach`);
+        } else if (i >= MAX) {
+            clearInterval(trainingInterval);
+            trainingInterval = null;
+            showToast(`⚠ ${MAX} epok i wciąż błędy — dane mogą być nieliniowo separowalne`);
+        }
+    }, 5);
 };
 
 document.getElementById('btnReset').onclick = () => {
-    w1 = Math.random() - 0.5;
-    w2 = Math.random() - 0.5;
-    bias = Math.random() - 0.5;
-    epoch = 0;
-    document.getElementById('sErr').textContent = '-';
+    if (trainingInterval) { clearInterval(trainingInterval); trainingInterval = null; }
+    resetWeights();
+    draw();
+    showToast('Wagi zresetowane');
+};
+
+document.getElementById('btnUndo').onclick = () => {
+    if (points.length === 0) {
+        showToast('Brak punktów do cofnięcia');
+        return;
+    }
+    points.pop();
     draw();
 };
 
 document.getElementById('btnClear').onclick = () => {
+    if (trainingInterval) { clearInterval(trainingInterval); trainingInterval = null; }
     points = [];
-    epoch = 0;
-    document.getElementById('sErr').textContent = '-';
+    resetWeights();
     draw();
+    showToast('Wykres wyczyszczony');
 };
 
 document.getElementById('lr').oninput = e => {
@@ -490,42 +671,43 @@ document.getElementById('lr').oninput = e => {
 };
 
 document.getElementById('btnLoad').onclick = () => {
+    if (trainingInterval) { clearInterval(trainingInterval); trainingInterval = null; }
     points = [];
     const ds = document.getElementById('dataset').value;
     const N = 25;
 
     if (ds === 'linear') {
-        // Dwie chmury: jedna w lewym dolnym rogu, druga w prawym górnym
         for (let i = 0; i < N; i++) {
             points.push({
-                x: -2.5 + (Math.random() - 0.5) * 1.8,
-                y: -2.5 + (Math.random() - 0.5) * 1.8,
+                x: -2.5 + (Math.random() - 0.5) * 1.6,
+                y: -2.5 + (Math.random() - 0.5) * 1.6,
                 label: 0
             });
             points.push({
-                x: 2.5 + (Math.random() - 0.5) * 1.8,
-                y: 2.5 + (Math.random() - 0.5) * 1.8,
+                x: 2.5 + (Math.random() - 0.5) * 1.6,
+                y: 2.5 + (Math.random() - 0.5) * 1.6,
                 label: 1
             });
         }
+        showToast('Liniowo separowalne — perceptron sobie poradzi');
     } else if (ds === 'circle') {
-        // Wewnątrz koła = klasa 1, zewnątrz = klasa 0
         for (let i = 0; i < N * 2; i++) {
             const x = (Math.random() - 0.5) * 8;
             const y = (Math.random() - 0.5) * 8;
             const r = Math.sqrt(x * x + y * y);
             points.push({ x, y, label: r < 2 ? 1 : 0 });
         }
+        showToast('Koło — perceptron NIE poradzi (potrzebna sieć!)');
     } else if (ds === 'xor') {
-        // Klasyczny XOR: lewy-dolny i prawy-górny = 0, drugie dwa = 1
         for (let i = 0; i < N; i++) {
             points.push({ x: -2 + Math.random() * 1, y: -2 + Math.random() * 1, label: 0 });
             points.push({ x:  1 + Math.random() * 1, y:  1 + Math.random() * 1, label: 0 });
             points.push({ x: -2 + Math.random() * 1, y:  1 + Math.random() * 1, label: 1 });
             points.push({ x:  1 + Math.random() * 1, y: -2 + Math.random() * 1, label: 1 });
         }
+        showToast('XOR — historyczny problem, perceptron nigdy go nie rozwiąże');
     }
-    epoch = 0;
+    resetWeights();
     draw();
 };
 

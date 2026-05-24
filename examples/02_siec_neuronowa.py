@@ -160,11 +160,13 @@ def main():
 
     print("Trening...")
     print("─" * 60)
+    # FIX: nie mutujemy globalnej listy training_data — kopiujemy ją
+    #      przed shuffle, żeby kolejność była stabilna na zewnątrz pętli.
+    data = list(training_data)
     for epoch in range(n_epochs):
         total_loss = 0
-        # Mieszamy dane w każdej epoce
-        random.shuffle(training_data)
-        for x, target in training_data:
+        random.shuffle(data)  # Mieszamy KOPIĘ w każdej epoce
+        for x, target in data:
             total_loss += net.train_one(x, target)
 
         if epoch % print_every == 0 or epoch == n_epochs - 1:
