@@ -70,17 +70,37 @@ def generate_data(n_per_class=30, seed=42):
     return data
 
 
-def visualize_decision_boundary(train_data, k=3, grid_size=21):
-    """Rysuje siatkę z predykcjami (ASCII art)."""
+def visualize_decision_boundary(train_data, k=3):
+    """Rysuje siatkę z predykcjami (ASCII art).
+
+    FIX: oryginalnie używałem '0' i '1' do oznaczenia klas — co
+         mieszało się z liczbami osi. Teraz znaki '.' i '#' są
+         wyraźnie różne od cyfr osi.
+         Punkty treningowe zaznaczam jako 'o' / 'x'.
+    """
     print("\nGranica decyzyjna (ASCII):")
-    print("  '0' = czerwone, '1' = niebieskie\n")
-    print("       " + "".join(f"{x:>2}" for x in range(-5, 6)))
+    print("  '.' = klasa 0 (czerwona)   '#' = klasa 1 (niebieska)")
+    print("  'o' = punkt treningowy klasy 0   'x' = punkt klasy 1")
+    print()
+
+    # Mapuj punkty treningowe na komórki siatki (po zaokrągleniu)
+    train_cells = {}
+    for (px, py), label in train_data:
+        cell = (round(px), round(py))
+        train_cells[cell] = label
+
+    # Nagłówek osi X
+    print("        " + " ".join(f"{x:>2}" for x in range(-5, 6)))
+    print("       " + "─" * 33)
 
     for y in range(5, -6, -1):
-        line = f"  {y:>3}  "
+        line = f"  {y:>3} │ "
         for x in range(-5, 6):
-            pred = knn_predict(train_data, (x, y), k=k)
-            line += " " + ("0" if pred == 0 else "1")
+            if (x, y) in train_cells:
+                line += " " + ("o" if train_cells[(x, y)] == 0 else "x")
+            else:
+                pred = knn_predict(train_data, (x, y), k=k)
+                line += " " + ("." if pred == 0 else "#")
         print(line)
 
 

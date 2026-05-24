@@ -1,8 +1,8 @@
 # 🤖 Jak działa AI? — Edukacyjny projekt po polsku
 
-Witaj! Ten projekt to praktyczny przewodnik po sztucznej inteligencji. Zobaczysz **jak naprawdę działa AI** — od prostego neuronu po sieci, które stoją za ChatGPT.
+Praktyczny przewodnik po sztucznej inteligencji. Zobaczysz **jak naprawdę działa AI** — od pojedynczego neuronu po architekturę stojącą za ChatGPT.
 
-Wszystko jest **napisane od zera**, bez bibliotek typu TensorFlow czy PyTorch — żebyś zrozumiał(a) **co dzieje się pod maską**.
+Wszystko **napisane od zera**, bez bibliotek typu TensorFlow / PyTorch — żebyś zrozumiał(a), **co dzieje się pod maską**.
 
 ---
 
@@ -127,35 +127,72 @@ fun/
 ├── examples/
 │   ├── 01_perceptron.py           ← najprostszy neuron uczy się funkcji AND
 │   ├── 02_siec_neuronowa.py       ← sieć od zera (XOR — klasyk!)
-│   ├── 03_klasyfikator.py         ← klasyfikuje punkty na wykresie
-│   ├── 04_chatbot.py              ← chatbot oparty na regułach
+│   ├── 03_klasyfikator.py         ← k-NN klasyfikator z wizualizacją ASCII
+│   ├── 04_chatbot.py              ← chatbot rule-based + self-test
 │   └── 05_generator_tekstu.py     ← generator tekstu (łańcuch Markowa)
 └── web/
     └── index.html                  ← interaktywna wizualizacja perceptronu
 ```
+
+### Przykłady wyników
+
+**Sieć neuronowa ucząca się XOR** (`02_siec_neuronowa.py`):
+```
+[0, 0] → 0.0097  (zaokrąglone: 0)  oczekiwane: 0  ✓
+[0, 1] → 0.9847  (zaokrąglone: 1)  oczekiwane: 1  ✓
+[1, 0] → 0.9806  (zaokrąglone: 1)  oczekiwane: 1  ✓
+[1, 1] → 0.0202  (zaokrąglone: 0)  oczekiwane: 0  ✓
+```
+
+**Generator tekstu Markowa** (`05_generator_tekstu.py`):
+```
+📝 Rząd n=2:
+   • Słońce zachodziło powoli za horyzontem.
+   • Kot zasnął na macie. Pies biegał po ogrodzie.
+   • Kot patrzył przez okno. Pies leżał spokojnie obok kota.
+```
+
+**Klasyfikator k-NN — granica decyzyjna w ASCII** (`03_klasyfikator.py`):
+```
+        -5 -4 -3 -2 -1  0  1  2  3  4  5
+       ─────────────────────────────────
+    5 │  . # # # # # # # # # #
+    3 │  . . # # # x # x x # #
+    0 │  . . . o . # # # # # #
+   -2 │  . . . o o . . # # # #
+   -5 │  . . . . . . . . . . #
+```
+(`.` = obszar klasy 0, `#` = klasy 1, `o`/`x` = punkty treningowe)
 
 ---
 
 ## Jak uruchomić
 
 ### Wymagania
-- **Python 3.8+** (do przykładów)
+- **Python 3.8+** — i nic więcej (zero zewnętrznych bibliotek)
 - **Przeglądarka** (do wizualizacji)
 
 ### Przykłady w Pythonie
 
 ```bash
-# Każdy przykład jest samodzielny — żadnych zewnętrznych bibliotek!
+# Każdy przykład jest samodzielny:
 python examples/01_perceptron.py
 python examples/02_siec_neuronowa.py
 python examples/03_klasyfikator.py
-python examples/04_chatbot.py
+python examples/04_chatbot.py        # interaktywny — wpisz 'koniec' aby wyjść
 python examples/05_generator_tekstu.py
 ```
 
 ### Wizualizacja w przeglądarce
 
-Otwórz plik `web/index.html` w dowolnej przeglądarce. Zobaczysz **żywego perceptronu** uczącego się klasyfikować punkty w czasie rzeczywistym.
+Otwórz plik `web/index.html` w przeglądarce. Co potrafi:
+
+- 🖱️ **Mysz**: lewy klik = czerwony punkt, prawy = niebieski
+- 📱 **Dotyk**: wybierz tryb przyciskiem, dotykaj wykresu
+- ⚡ **Trening**: 1 epoka, 50 epok, lub do zbieżności
+- 📊 **Statystyki na żywo**: wagi, błędy, dokładność
+- 📥 **Gotowe wzory**: liniowo separowalne, koło, XOR
+- 🟡 **Wizualizacja** granicy decyzyjnej + wyróżnione źle sklasyfikowane punkty
 
 ---
 
@@ -163,10 +200,10 @@ Otwórz plik `web/index.html` w dowolnej przeglądarce. Zobaczysz **żywego perc
 
 1. ✅ Przeczytaj `docs/01_uczenie_maszynowe.md`
 2. ✅ Uruchom `examples/01_perceptron.py` i zobacz jak się uczy
-3. ✅ Otwórz `web/index.html` — zobacz to wizualnie
+3. ✅ Otwórz `web/index.html` — pobaw się: spróbuj liniowych danych, potem XOR
 4. ✅ Przeczytaj `docs/02_sieci_neuronowe.md`
 5. ✅ Uruchom `examples/02_siec_neuronowa.py` (XOR — klasyczny problem!)
-6. ✅ Pobaw się chatbotem `examples/04_chatbot.py`
+6. ✅ Pobaw się chatbotem `examples/04_chatbot.py` — zwróć uwagę na ograniczenia
 7. ✅ Przeczytaj `docs/03_transformery.md` żeby zrozumieć ChatGPT
 
 ---
