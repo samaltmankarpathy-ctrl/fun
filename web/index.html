@@ -69,10 +69,6 @@
         cursor: crosshair;
     }
 
-    /* Tryb dodawania: kursor zmienia się w kolorowe kółko */
-    canvas.mode-red { cursor: crosshair; }
-    canvas.mode-blue { cursor: crosshair; }
-
     .controls { display: flex; flex-direction: column; gap: 10px; }
 
     .row {
@@ -234,7 +230,8 @@
     <h1>🧠 Perceptron — interaktywna wizualizacja</h1>
     <p class="subtitle">
         Najprostsza sieć neuronowa uczy się klasyfikować punkty na żywo.
-        Ta sama matematyka stoi za ChatGPT — tylko miliardy razy mniejsza.
+        Ta sama matematyka stoi za ChatGPT — tylko z setkami miliardów razy
+        większą liczbą parametrów.
     </p>
 
     <div class="grid">
@@ -273,6 +270,7 @@
             </div>
 
             <div class="row">
+                <button id="btnUndo" class="secondary">↶ Cofnij punkt</button>
                 <button id="btnReset" class="secondary">🔄 Reset wag</button>
                 <button id="btnClear" class="secondary">🗑 Wyczyść</button>
             </div>
@@ -648,6 +646,15 @@ document.getElementById('btnReset').onclick = () => {
     resetWeights();
     draw();
     showToast('Wagi zresetowane');
+};
+
+document.getElementById('btnUndo').onclick = () => {
+    if (points.length === 0) {
+        showToast('Brak punktów do cofnięcia');
+        return;
+    }
+    points.pop();
+    draw();
 };
 
 document.getElementById('btnClear').onclick = () => {

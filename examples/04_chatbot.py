@@ -64,7 +64,7 @@ rules = [
         [
             "Jestem chatbotem opartym na regułach. Bardzo prostym!",
             "Jestem programem dopasowującym wzorce — w odróżnieniu od ChatGPT, nie używam sieci neuronowej.",
-            "Jestem botem rule-based, ~150 linii kodu w Pythonie. ;)",
+            "Jestem botem rule-based, kilkaset linii kodu w Pythonie. ;)",
         ],
     ),
 

@@ -7,7 +7,7 @@ Twój mózg ma **~86 miliardów neuronów**. Każdy neuron:
 2. Sumuje je
 3. Jeśli suma przekroczy próg, **wysyła sygnał** dalej (przez **akson**)
 
-Naukowcy w 1958 roku spróbowali to naśladować matematycznie.
+Pierwszy matematyczny model neuronu zaproponowali **McCulloch i Pitts w 1943 roku**. W **1958** Frank Rosenblatt rozszerzył ten pomysł do **perceptronu** — pierwszego modelu, który **uczył się** z danych.
 
 ---
 
@@ -45,15 +45,17 @@ Bez aktywacji sieć byłaby tylko liniową kombinacją wejść. **Aktywacja wpro
 ```
 σ(x) = 1 / (1 + e^(-x))
 ```
-Wynik między 0 a 1. Dobry do prawdopodobieństw.
+Wynik **zawsze ściśle między 0 a 1** (nigdy nie wynosi 0 ani 1 — ma asymptoty).
+Dobry do prawdopodobieństw.
 
 ```
-       1 ┤        _____
-         │       /
-     0.5 ┤      /
-         │    /
-       0 ┤___/
-         └────────────► x
+        1 ┤·········_____·····  ← asymptota y=1
+          │       /
+      0.5 ┤      ·              ← σ(0) = 0.5
+          │    /
+        0 ┤___/·············    ← asymptota y=0
+          └────────────► x
+            -∞    0    +∞
 ```
 
 ### ReLU (najpopularniejsza dziś)
@@ -62,11 +64,12 @@ ReLU(x) = max(0, x)
 ```
 Proste i działa świetnie:
 ```
-         │     /
-         │    /
-         │   /
-       0 ┤__/
-         └──────────► x
+          │      /
+          │     /
+          │    /
+        0 ┤___/_____            ← dla x<0 wartość = 0 (płasko)
+          └──────────► x
+              0
 ```
 
 ### tanh
@@ -91,13 +94,13 @@ WEJŚCIE      UKRYTA       UKRYTA       WYJŚCIE
 Każde połączenie ma swoją wagę. Sieć z 4 → 5 → 5 → 2 ma:
 - 4·5 + 5·5 + 5·2 = **55 wag** (+ biasy)
 
-GPT-4 ma **bilion+** parametrów. Tak, **bilion**.
+GPT-3 ma **175 miliardów** parametrów (oficjalnie). GPT-4 — OpenAI nie ujawnił, ale szacunki zewnętrzne (SemiAnalysis i inni) mówią o ~1.7 biliona. Tak, **bilion**.
 
 ---
 
 ## Backpropagation — jak sieć się uczy?
 
-To **najważniejszy algorytm w deep learningu**. Wymyślony w 1986 r.
+To **najważniejszy algorytm w deep learningu**. Idea pojawiała się wielokrotnie (Kelley 1960, Linnainmaa 1970, Werbos 1974), ale została **spopularyzowana w 1986 r.** dzięki słynnemu artykułowi Rumelharta, Hintona i Williamsa.
 
 ### Krok po kroku:
 

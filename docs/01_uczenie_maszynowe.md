@@ -76,7 +76,7 @@ loss│   \____
     └──────────────────► wartość wagi
 ```
 
-Po **milionach kroków** model znajduje wagi, dla których popełnia mało błędów.
+Po wielu krokach — od kilkudziesięciu (proste problemy jak AND) do miliardów (LLM-y) — model znajduje wagi, dla których popełnia mało błędów.
 
 ### Krok 5: Walidacja
 

@@ -110,7 +110,7 @@ Jeden neuron to mało. Ale jak połączymy ich tysiące w **warstwy**, uzyskujem
 - **Warstwy ukryte** — uczą się wzorców (krawędzie → kształty → obiekty)
 - **Warstwa wyjściowa** — odpowiedź modelu
 
-GPT-4 ma **setki miliardów parametrów (wag)**. Ale zasada jest dokładnie taka sama jak w `examples/02_siec_neuronowa.py`.
+GPT-3 ma **175 miliardów** parametrów (wag). GPT-4 — nieoficjalnie szacowany na **~1.7 biliona** (OpenAI nie ujawnił dokładnej liczby). Ale zasada jest dokładnie taka sama jak w `examples/02_siec_neuronowa.py`.
 
 ---
 

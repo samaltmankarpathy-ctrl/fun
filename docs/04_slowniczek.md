@@ -106,7 +106,7 @@ Krótkie definicje najważniejszych terminów.
 
 ## P
 
-**Parameter** — pojedyncza waga w modelu. GPT-4 ma ich biliony.
+**Parameter** — pojedyncza waga w modelu. GPT-3: 175 mld, GPT-4: szacunkowo ~1.7 biliona (nieoficjalne).
 
 **Perceptron** — najprostszy sztuczny neuron.
 
