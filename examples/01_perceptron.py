@@ -127,8 +127,8 @@ def main():
       step(w1·x1 + w2·x2 + bias) = AND(x1, x2)
 
   Robił to przez wielokrotną korektę wag w odpowiedzi na błędy.
-  To miniaturowa wersja tego, co robi GPT-4 — tylko 1700 mld razy
-  większa skala. :)
+  To miniaturowa wersja tego, co robi GPT-4 — tylko z setkami
+  miliardów razy większą liczbą wag. :)
 """)
 
 
